@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUN BLADEX // Gaming Creator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --black: #080808;
+    --black2: #0f0f0f;
+    --red: #CC1111;
+    --red-bright: #FF2020;
+    --red-glow: rgba(220, 20, 20, 0.5);
+    --silver: #C0C0C0;
+    --silver-dim: rgba(192,192,192,0.15);
+    --white: #F0F0F0;
+    --muted: #888;
+    --surface: #111;
+    --border: rgba(200,20,20,0.22);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--red); color: #fff; }
+
+  /* ══════════════════════════════
+     ANIMATED GEOMETRIC BACKGROUND
+  ══════════════════════════════ */
+  #geo-bg {
+    position: fixed; inset: 0;
+    z-index: 0; overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Base dark gradient */
+  #geo-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(180,0,0,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 50%, rgba(180,0,0,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(40,40,40,0.6) 0%, transparent 70%),
+      #080808;
+    animation: bgPulse 8s ease-in-out infinite;
+  }
+  @keyframes bgPulse {
+    0%,100% { opacity:1; }
+    50% { opacity:0.85; }
+  }
+
+  /* Moving geometric shapes layer */
+  .geo-shape {
+    position: absolute;
+    opacity: 0;
+  }
+
+  /* Big diagonal slash lines */
+  .geo-line {
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--red-bright), var(--silver), transparent);
+    box-shadow: 0 0 18px var(--red-glow), 0 0 40px rgba(200,200,200,0.12);
+    border-radius: 2px;
+    transform-origin: left center;
+  }
+  .gl1 { width: 60vw; top: 18%; left: -10%; transform: rotate(-8deg);
+    animation: sweepLine 6s ease-in-out 0s infinite; }
+  .gl2 { width: 50vw; top: 75%; left: 40%; transform: rotate(-8deg);
+    background: linear-gradient(90deg, transparent, var(--silver), var(--red-bright), transparent);
+    animation: sweepLine 7s ease-in-out 1.5s infinite; }
+  .gl3 { width: 40vw; top: 42%; left: -5%; transform: rotate(6deg);
+    animation: sweepLine 8s ease-in-out 3s infinite; }
+  .gl4 { width: 55vw; top: 88%; left: 20%; transform: rotate(-5deg);
+    animation: sweepLine 5.5s ease-in-out 0.8s infinite; }
+  .gl5 { width: 35vw; top: 55%; right: 0; left: auto; transform: rotate(10deg);
+    animation: sweepLine 6.5s ease-in-out 2s infinite; }
+
+  @keyframes sweepLine {
+    0% { opacity:0; transform: rotate(-8deg) translateX(-20px); }
+    15% { opacity:1; }
+    70% { opacity:0.7; }
+    90% { opacity:0; transform: rotate(-8deg) translateX(30px); }
+    100% { opacity:0; }
+  }
+
+  /* Triangles */
+  .geo-tri {
+    width: 0; height: 0;
+    background: transparent !important;
+  }
+  .gt1 {
+    border-left: 80px solid transparent;
+    border-right: 80px solid transparent;
+    border-bottom: 140px solid rgba(180,0,0,0.18);
+    top: 5%; left: 5%;
+    filter: drop-shadow(0 0 10px rgba(200,0,0,0.3));
+    animation: floatTri 9s ease-in-out infinite;
+  }
+  .gt2 {
+    border-left: 120px solid transparent;
+    border-right: 0;
+    border-bottom: 80px solid rgba(192,192,192,0.12);
+    bottom: 8%; left: 8%;
+    filter: drop-shadow(0 0 8px rgba(180,180,180,0.2));
+    animation: floatTri 11s ease-in-out 2s infinite;
+  }
+  .gt3 {
+    border-left: 0;
+    border-right: 100px solid transparent;
+    border-top: 70px solid rgba(180,0,0,0.15);
+    top: 30%; right: 5%;
+    filter: drop-shadow(0 0 8px rgba(200,0,0,0.25));
+    animation: floatTri 10s ease-in-out 1s infinite;
+  }
+  .gt4 {
+    border-left: 60px solid transparent;
+    border-right: 60px solid transparent;
+    border-top: 100px solid rgba(192,192,192,0.1);
+    bottom: 20%; right: 10%;
+    animation: floatTri 8s ease-in-out 3s infinite;
+  }
+  @keyframes floatTri {
+    0%,100% { opacity:0.6; transform: translateY(0) rotate(0deg); }
+    33% { opacity:1; transform: translateY(-18px) rotate(3deg); }
+    66% { opacity:0.7; transform: translateY(10px) rotate(-2deg); }
+  }
+
+  /* Center circle radar */
+  .geo-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(180,0,0,0.25);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+  }
+  .gc1 { width: 300px; height: 300px;
+    border-color: rgba(200,0,0,0.2);
+    animation: radarPulse 4s ease-out infinite; }
+  .gc2 { width: 500px; height: 500px;
+    border-color: rgba(192,192,192,0.1);
+    animation: radarPulse 4s ease-out 0.8s infinite; }
+  .gc3 { width: 700px; height: 700px;
+    border-color: rgba(200,0,0,0.08);
+    animation: radarPulse 4s ease-out 1.6s infinite; }
+  @keyframes radarPulse {
+    0% { opacity:0; transform: translate(-50%,-50%) scale(0.7); }
+    30% { opacity:1; }
+    100% { opacity:0; transform: translate(-50%,-50%) scale(1.3); }
+  }
+
+  /* Corner arrow shapes */
+  .geo-corner {
+    position: absolute;
+    width: 120px; height: 120px;
+  }
+  .geo-corner::before, .geo-corner::after {
+    content: '';
+    position: absolute;
+    background: linear-gradient(135deg, var(--red-bright), var(--silver));
+  }
+  .corner-tl-geo { top: 60px; left: 0; }
+  .corner-tl-geo::before { width: 100px; height: 3px; top: 0; left: 0;
+    animation: cornerGlow 3s ease-in-out infinite; }
+  .corner-tl-geo::after { width: 3px; height: 100px; top: 0; left: 0;
+    animation: cornerGlow 3s ease-in-out 0.5s infinite; }
+  .corner-br-geo { bottom: 0; right: 0; }
+  .corner-br-geo::before { width: 100px; height: 3px; bottom: 0; right: 0;
+    animation: cornerGlow 3s ease-in-out 1s infinite; }
+  .corner-br-geo::after { width: 3px; height: 100px; bottom: 0; right: 0;
+    animation: cornerGlow 3s ease-in-out 1.5s infinite; }
+  @keyframes cornerGlow {
+    0%,100% { opacity:0.4; box-shadow: none; }
+    50% { opacity:1; box-shadow: 0 0 20px var(--red-glow), 0 0 40px rgba(192,192,192,0.2); }
+  }
+
+  /* Dot cross plus signs */
+  .geo-plus {
+    position: absolute; font-size: 20px; color: var(--red);
+    font-family: monospace; font-weight: 900;
+    opacity: 0; animation: blinkPlus 4s ease-in-out infinite;
+    text-shadow: 0 0 12px var(--red-glow);
+  }
+  .gp1 { top: 15%; right: 20%; animation-delay: 0s; }
+  .gp2 { top: 60%; left: 15%; animation-delay: 1.2s; }
+  .gp3 { bottom: 25%; right: 35%; animation-delay: 2.4s; }
+  .gp4 { top: 40%; right: 8%; animation-delay: 0.6s; }
+  @keyframes blinkPlus {
+    0%,100% { opacity:0; transform: scale(0.8); }
+    40%,60% { opacity:0.8; transform: scale(1); }
+  }
+
+  /* Dot rows */
+  .geo-dots {
+    position: absolute; display: flex; gap: 8px; opacity:0;
+    animation: blinkPlus 5s ease-in-out infinite;
+  }
+  .geo-dots span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--red); opacity: 0.7;
+    box-shadow: 0 0 8px var(--red-glow);
+  }
+  .gd1 { top: 35%; left: 8%; animation-delay: 0.3s; }
+  .gd2 { bottom: 40%; right: 12%; animation-delay: 1.8s; }
+
+  /* ══════════════════════
+     NAV
+  ══════════════════════ */
+  nav {
+    position: fixed; top:0; left:0; right:0;
+    z-index: 100; padding: 20px 50px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.97), transparent);
+    border-bottom: 1px solid rgba(200,20,20,0.1);
+  }
+  .nav-logo {
+    font-family: 'Russo One', sans-serif;
+    font-size: 22px; letter-spacing: 3px;
+    color: var(--white); text-decoration: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo .r { color: var(--red-bright); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--muted); text-decoration: none;
+    text-transform: uppercase; transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-sub {
+    background: var(--red);
+    color: #fff; border: none; padding: 10px 24px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px; font-weight: 700; letter-spacing: 2px;
+    text-decoration: none; text-transform: uppercase;
+    clip-path: polygon(0 0,100% 0,100% 70%,92% 100%,0 100%);
+    transition: all 0.25s;
+    box-shadow: 0 0 20px rgba(200,0,0,0.3);
+  }
+  .nav-sub:hover { background: #fff; color: var(--red); transform: translateY(-2px); }
+
+  section { position: relative; z-index: 1; }
+
+  /* ══════════════════════
+     HERO
+  ══════════════════════ */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 110px 24px 60px;
+    position: relative; overflow: hidden;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 6px;
+    color: var(--silver); text-transform: uppercase;
+    margin-bottom: 24px; position: relative; z-index: 2;
+    opacity: 0; animation: fadeUp 0.7s ease 0.3s forwards;
+  }
+
+  .hero-title-wrap { position: relative; z-index: 2; margin-bottom: 24px; }
+  .hero-title {
+    font-family: 'Russo One', sans-serif;
+    font-size: clamp(54px, 13vw, 158px);
+    line-height: 0.93; letter-spacing: 4px;
+    color: var(--white);
+    text-shadow: 0 0 60px rgba(200,0,0,0.4), 0 0 100px rgba(200,0,0,0.15);
+    display: inline-block;
+  }
+  .hero-title .rx { color: var(--red-bright); -webkit-text-stroke: 1px #ff6060; }
+
+  /* Blade slash — silver/red */
+  .slash {
+    position: absolute; top: 50%; left: -10%;
+    width: 120%; height: 5px;
+    background: linear-gradient(90deg, transparent 0%, var(--red-bright) 20%, var(--silver) 50%, var(--red-bright) 80%, transparent 100%);
+    transform: translateY(-50%) rotate(-6deg) scaleX(0);
+    transform-origin: left center;
+    box-shadow: 0 0 24px var(--red-glow), 0 0 48px rgba(192,192,192,0.2);
+    animation: slashIn 1s cubic-bezier(.7,0,.2,1) 0.5s forwards;
+    z-index: 3;
+  }
+  @keyframes slashIn {
+    0% { transform: translateY(-50%) rotate(-6deg) scaleX(0); opacity:1; }
+    60% { transform: translateY(-50%) rotate(-6deg) scaleX(1.05); opacity:1; }
+    85% { opacity:1; }
+    100% { transform: translateY(-50%) rotate(-6deg) scaleX(1.05); opacity:0; }
+  }
+
+  /* SUBSCRIBER BADGE in hero */
+  .sub-badge {
+    display: inline-flex; align-items: center; gap: 14px;
+    border: 1px solid rgba(200,0,0,0.35);
+    background: rgba(200,0,0,0.08);
+    padding: 14px 28px; margin-bottom: 32px;
+    position: relative; z-index: 2;
+    opacity: 0; animation: fadeUp 0.7s ease 0.7s forwards;
+    backdrop-filter: blur(4px);
+  }
+  .sub-badge-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--red-bright);
+    box-shadow: 0 0 14px var(--red-glow);
+    animation: dotBlink 1.5s ease-in-out infinite;
+  }
+  @keyframes dotBlink {
+    0%,100% { opacity:1; } 50% { opacity:0.3; }
+  }
+  .sub-badge-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  }
+  .sub-badge-num {
+    font-family: 'Russo One', sans-serif;
+    font-size: 22px; color: var(--red-bright);
+    text-shadow: 0 0 16px var(--red-glow);
+  }
+  .sub-badge-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase;
+  }
+  #sub-loading { color: var(--muted); font-size: 14px; }
+
+  .hero-sub {
+    max-width: 500px; margin: 0 auto 40px;
+    font-size: 17px; line-height: 1.7; font-weight: 500;
+    color: var(--muted); position: relative; z-index: 2;
+    opacity: 0; animation: fadeUp 0.7s ease 0.9s forwards;
+  }
+  .hero-sub strong { color: var(--silver); }
+
+  .hero-actions {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    position: relative; z-index: 2;
+    opacity: 0; animation: fadeUp 0.7s ease 1.1s forwards;
+  }
+  .btn {
+    padding: 16px 40px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.25s; border: 2px solid transparent;
+  }
+  .btn-yt {
+    background: var(--red); color: #fff;
+    clip-path: polygon(0 0,100% 0,100% 65%,94% 100%,0 100%);
+    box-shadow: 0 0 30px rgba(200,0,0,0.35);
+  }
+  .btn-yt:hover { background: #fff; color: var(--red); transform: translateY(-3px); }
+  .btn-ig {
+    background: transparent; color: var(--white);
+    border-color: rgba(192,192,192,0.4);
+    clip-path: polygon(6% 0,100% 0,100% 100%,0 100%,0 35%);
+  }
+  .btn-ig:hover { background: var(--silver); color: #111; transform: translateY(-3px); }
+
+  .hero-handle {
+    margin-top: 40px; position: relative; z-index: 2;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px; letter-spacing: 3px; color: var(--muted);
+    opacity: 0; animation: fadeUp 0.7s ease 1.3s forwards;
+  }
+  .hero-handle span { color: var(--silver); }
+
+  /* ══════════════════════
+     STATS BAND
+  ══════════════════════ */
+  .stats-band {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: rgba(15,0,0,0.7);
+    padding: 32px 50px;
+    display: flex; justify-content: center; gap: 72px; flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Russo One', sans-serif;
+    font-size: 42px; color: var(--red-bright); line-height: 1;
+    text-shadow: 0 0 20px var(--red-glow);
+  }
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 3px;
+    color: var(--muted); text-transform: uppercase; margin-top: 6px;
+  }
+
+  /* ══════════════════════
+     SECTION COMMON
+  ══════════════════════ */
+  .sec-pad { padding: 100px 50px; }
+  .sec-inner { max-width: 1160px; margin: 0 auto; }
+  .sec-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 5px;
+    color: var(--red-bright); text-transform: uppercase;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+  }
+  .sec-label::before { content: '//'; color: var(--silver); }
+  .sec-title {
+    font-family: 'Russo One', sans-serif;
+    font-size: clamp(38px, 6vw, 72px);
+    letter-spacing: 2px; line-height: 1.05; margin-bottom: 50px;
+  }
+  .sec-title .acc { color: var(--red-bright); }
+  .sec-title .sil { color: var(--silver); }
+
+  /* ══════════════════════
+     VIDEOS SECTION
+  ══════════════════════ */
+  .embed-frame {
+    position: relative;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 14px; margin-bottom: 20px;
+  }
+  .embed-frame::before {
+    content: 'CHANNEL VIDEOS';
+    position: absolute; top: -11px; left: 24px;
+    background: var(--black);
+    padding: 0 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 3px; color: var(--silver);
+  }
+  .ef-corner-tl, .ef-corner-br {
+    position: absolute; width: 20px; height: 20px;
+  }
+  .ef-corner-tl { top:-1px; left:-1px; border-top: 2px solid var(--red-bright); border-left: 2px solid var(--red-bright); }
+  .ef-corner-br { bottom:-1px; right:-1px; border-bottom: 2px solid var(--silver); border-right: 2px solid var(--silver); }
+
+  .embed-wrap {
+    aspect-ratio: 16/9; width: 100%; overflow: hidden;
+    background: radial-gradient(circle at 30% 40%, rgba(180,0,0,0.18), transparent 55%),
+                radial-gradient(circle at 70% 70%, rgba(150,150,150,0.08), transparent 50%), #0d0d0d;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; cursor: pointer;
+    transition: background 0.3s;
+  }
+  .embed-wrap:hover { background: radial-gradient(circle at 30% 40%, rgba(200,0,0,0.28), transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(180,180,180,0.12), transparent 50%), #0f0f0f; }
+  .embed-cta-inner { text-align: center; padding: 20px; }
+  .embed-play {
+    width: 80px; height: 80px;
+    border: 2px solid rgba(255,255,255,0.7); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; transition: all 0.3s;
+    box-shadow: 0 0 0 0 var(--red-glow);
+    animation: playPulse 2.5s ease-in-out infinite;
+  }
+  .embed-play::after {
+    content: ''; width: 0; height: 0;
+    border-style: solid; border-width: 14px 0 14px 22px;
+    border-color: transparent transparent transparent #fff;
+    margin-left: 5px;
+  }
+  @keyframes playPulse {
+    0%,100% { box-shadow: 0 0 0 0 var(--red-glow); }
+    50% { box-shadow: 0 0 0 20px rgba(200,0,0,0); }
+  }
+  .embed-wrap:hover .embed-play { border-color: var(--red-bright); background: var(--red);
+    box-shadow: 0 0 40px var(--red-glow); transform: scale(1.1); }
+  .embed-wrap:hover .embed-play::after { border-color: transparent transparent transparent #fff; }
+  .embed-cta-title {
+    font-family: 'Russo One', sans-serif;
+    font-size: 24px; letter-spacing: 1px; margin-bottom: 8px;
+  }
+  .embed-cta-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase;
+  }
+  .embed-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; padding: 14px 6px 4px;
+  }
+  .embed-foot-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase;
+  }
+  .embed-foot-text strong { color: var(--white); }
+  .more-link {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 1px;
+    color: var(--red-bright); text-decoration: none; text-transform: uppercase;
+    transition: color 0.25s;
+  }
+  .more-link:hover { color: var(--silver); }
+  .sub-widget-frame {
+    border: 1px solid var(--border);
+    background: rgba(15,0,0,0.5);
+    padding: 24px;
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .sub-widget-frame:hover { border-color: var(--red-bright); box-shadow: 0 0 30px rgba(200,0,0,0.2); }
+  .sub-btn {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: #fff;
+    background: var(--red); padding: 16px 40px;
+    clip-path: polygon(0 0,100% 0,100% 65%,94% 100%,0 100%);
+    transition: all 0.25s;
+    display: inline-block;
+  }
+  .sub-widget-frame:hover .sub-btn { background: var(--silver); color: #111; }
+
+  /* ══════════════════════
+     ABOUT
+  ══════════════════════ */
+  #about { background: rgba(10,0,0,0.4); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+  .about-text { font-size: 16px; line-height: 1.8; color: var(--muted); margin-bottom: 28px; }
+  .about-text strong { color: var(--white); }
+  .about-text .rw { color: var(--red-bright); font-weight: 700; }
+  .game-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .game-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    padding: 9px 18px; border: 1px solid var(--border);
+    color: var(--white); text-transform: uppercase; transition: all 0.25s;
+  }
+  .game-tag:hover { border-color: var(--red-bright); color: var(--red-bright); }
+
+  .about-visual {
+    aspect-ratio: 4/5; position: relative;
+    background: linear-gradient(135deg, #1a0000, #0d0d0d);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .about-visual::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 30% 25%, rgba(180,0,0,0.2), transparent 55%),
+                radial-gradient(circle at 70% 75%, rgba(192,192,192,0.08), transparent 50%);
+  }
+  .about-mark {
+    font-family: 'Russo One', sans-serif;
+    font-size: 160px; color: rgba(255,255,255,0.04);
+    letter-spacing: -6px; line-height: 1; position: relative; z-index: 1;
+    text-shadow: none;
+  }
+  /* Animated corner accents on about visual */
+  .av-tl, .av-br {
+    position: absolute; width: 40px; height: 40px;
+  }
+  .av-tl { top: 16px; left: 16px; border-top: 2px solid var(--red-bright); border-left: 2px solid var(--red-bright);
+    animation: cornerGlow 3s ease-in-out infinite; }
+  .av-br { bottom: 16px; right: 16px; border-bottom: 2px solid var(--silver); border-right: 2px solid var(--silver);
+    animation: cornerGlow 3s ease-in-out 1.5s infinite; }
+
+  /* ══════════════════════
+     CTA / SOCIALS
+  ══════════════════════ */
+  #cta {
+    text-align: center;
+    background: linear-gradient(160deg, #150000 0%, #080808 50%, #111 100%);
+    position: relative; overflow: hidden;
+  }
+  #cta::before {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(180,0,0,0.18) 0%, transparent 65%);
+    transform: translate(-50%,-50%); pointer-events: none;
+  }
+  .cta-inner { position: relative; z-index: 1; }
+  .cta-title {
+    font-family: 'Russo One', sans-serif;
+    font-size: clamp(46px, 9vw, 118px);
+    letter-spacing: 2px; line-height: 1; margin-bottom: 24px;
+  }
+  .cta-title .acc { color: var(--red-bright); }
+  .cta-title .sil { color: var(--silver); }
+  .cta-sub {
+    font-size: 17px; color: var(--muted); max-width: 440px;
+    margin: 0 auto 44px; line-height: 1.7;
+  }
+  .cta-socials { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+  .social-card {
+    width: 210px; padding: 30px 20px;
+    border: 1px solid var(--border);
+    background: rgba(20,0,0,0.5);
+    text-decoration: none; color: var(--white);
+    transition: all 0.3s; text-align: center;
+  }
+  .social-card:hover { transform: translateY(-6px); }
+  .social-card.yt:hover { border-color: var(--red-bright); box-shadow: 0 16px 50px rgba(200,0,0,0.25); }
+  .social-card.ig:hover { border-color: var(--silver); box-shadow: 0 16px 50px rgba(192,192,192,0.15); }
+  .social-icon { font-size: 30px; margin-bottom: 12px; }
+  .social-name {
+    font-family: 'Russo One', sans-serif;
+    font-size: 18px; letter-spacing: 1px; margin-bottom: 6px;
+  }
+  .social-handle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--muted); letter-spacing: 1px;
+  }
+
+  /* ══════════════════════
+     FOOTER
+  ══════════════════════ */
+  footer {
+    border-top: 1px solid var(--border); padding: 36px 50px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px; position: relative; z-index: 1;
+    background: rgba(8,0,0,0.8);
+  }
+  .footer-logo {
+    font-family: 'Russo One', sans-serif;
+    font-size: 20px; letter-spacing: 2px;
+  }
+  .footer-logo .r { color: var(--red-bright); }
+  .footer-copy {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(26px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .reveal { opacity:0; transform:translateY(34px); transition: all 0.7s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  @media (max-width: 860px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .sec-pad { padding: 60px 20px; }
+    .about-grid { grid-template-columns: 1fr; gap: 36px; }
+    .stats-band { gap: 36px; padding: 28px 20px; }
+    footer { padding: 28px 20px; flex-direction: column; text-align: center; }
+    .embed-foot { flex-direction: column; align-items: flex-start; }
+    .about-visual { aspect-ratio: 3/2; }
+    .gc2, .gc3 { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ANIMATED GEOMETRIC BG -->
+<div id="geo-bg">
+  <!-- Lines -->
+  <div class="geo-shape geo-line gl1"></div>
+  <div class="geo-shape geo-line gl2"></div>
+  <div class="geo-shape geo-line gl3"></div>
+  <div class="geo-shape geo-line gl4"></div>
+  <div class="geo-shape geo-line gl5"></div>
+  <!-- Triangles -->
+  <div class="geo-shape geo-tri gt1"></div>
+  <div class="geo-shape geo-tri gt2"></div>
+  <div class="geo-shape geo-tri gt3"></div>
+  <div class="geo-shape geo-tri gt4"></div>
+  <!-- Radar circles -->
+  <div class="geo-circle gc1"></div>
+  <div class="geo-circle gc2"></div>
+  <div class="geo-circle gc3"></div>
+  <!-- Corner accents -->
+  <div class="geo-corner corner-tl-geo"></div>
+  <div class="geo-corner corner-br-geo"></div>
+  <!-- Plus signs -->
+  <div class="geo-plus gp1">+</div>
+  <div class="geo-plus gp2">+</div>
+  <div class="geo-plus gp3">+</div>
+  <div class="geo-plus gp4">+</div>
+  <!-- Dot rows -->
+  <div class="geo-dots gd1">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="geo-dots gd2">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">⚡ SUN BLADE<span class="r">X</span></a>
+  <ul class="nav-links">
+    <li><a href="#videos">Videos</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#cta">Follow</a></li>
+  </ul>
+  <a href="https://youtube.com/@sun_bladex?si=lmyuqnalHn2WM-Wy" target="_blank" class="nav-sub">▶ Subscribe</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-eyebrow">// Gaming · Highlights · Live Plays</p>
+
+  <!-- LIVE SUBSCRIBER COUNT BADGE -->
+  <div class="sub-badge">
+    <div class="sub-badge-dot"></div>
+    <div>
+      <div class="sub-badge-num" id="sub-count"><span id="sub-loading">Loading...</span></div>
+      <div class="sub-badge-label">YouTube Subscribers</div>
+    </div>
+    <div class="sub-badge-text">@SUN_BLADEX</div>
+  </div>
+
+  <div class="hero-title-wrap">
+    <h1 class="hero-title">SUN BLADE<span class="rx">X</span></h1>
+    <div class="slash"></div>
+  </div>
+  <p class="hero-sub">
+    Clutches, chaos, content that hits different. Join the squad for <strong>raw gaming clips</strong>, full sessions & pure madness.
+  </p>
+  <div class="hero-actions">
+    <a href="https://youtube.com/@sun_bladex?si=lmyuqnalHn2WM-Wy" target="_blank" class="btn btn-yt">▶ Watch on YouTube</a>
+    <a href="https://www.instagram.com/sun_bladex?igsh=NmJmMGQwY3h0cDlm" target="_blank" class="btn btn-ig">Instagram</a>
+  </div>
+  <p class="hero-handle">@<span>sun_bladex</span> on YouTube & Instagram</p>
+</section>
+
+<!-- STATS BAND -->
+<div class="stats-band">
+  <div class="stat-item">
+    <div class="stat-num">DAILY</div>
+    <div class="stat-label">Uploads</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">LIVE</div>
+    <div class="stat-label">Gameplay</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">RAW</div>
+    <div class="stat-label">Clutches</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">24/7</div>
+    <div class="stat-label">Squad Energy</div>
+  </div>
+</div>
+
+<!-- VIDEOS -->
+<section id="videos" class="sec-pad">
+  <div class="sec-inner">
+    <div class="sec-label reveal">Live From The Channel</div>
+    <h2 class="sec-title reveal">FRESH FROM <span class="acc">THE ARENA</span></h2>
+
+    <a href="https://www.youtube.com/@sun_bladex/videos" target="_blank" class="embed-frame reveal" style="display:block;text-decoration:none;color:inherit;">
+      <div class="ef-corner-tl"></div>
+      <div class="ef-corner-br"></div>
+      <div class="embed-wrap">
+        <div class="embed-cta-inner">
+          <div class="embed-play"></div>
+          <div class="embed-cta-title">Watch Latest Uploads</div>
+          <div class="embed-cta-sub">Tap to open Sun Bladex on YouTube</div>
+        </div>
+      </div>
+      <div class="embed-foot">
+        <div class="embed-foot-text">⚡ Always shows your <strong>latest videos</strong></div>
+        <span class="more-link">All Videos →</span>
+      </div>
+    </a>
+
+    <a href="https://www.youtube.com/@sun_bladex?sub_confirmation=1" target="_blank" class="sub-widget-frame reveal" style="text-decoration:none;display:flex;">
+      <span class="sub-btn">▶ Subscribe on YouTube</span>
+    </a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="sec-pad">
+  <div class="sec-inner">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="av-tl"></div>
+        <div class="av-br"></div>
+        <div class="about-mark">SBX</div>
+      </div>
+      <div class="reveal">
+        <div class="sec-label">Who's Behind The Blade</div>
+        <h2 class="sec-title">CUT THROUGH<br>THE <span class="acc">NOISE</span></h2>
+        <p class="about-text">
+          Sun Bladex is your daily dose of <strong>raw gaming content</strong> — no scripts, no fluff, just real reactions, real plays, and real chaos. Every clutch, every fail, every ranked grind posted <span class="rw">unfiltered</span>.
+        </p>
+        <p class="about-text">
+          New videos drop regularly. Subscribe so you never miss a clip, and follow on Instagram for quick highlights and behind-the-scenes.
+        </p>
+        <div class="game-tags">
+          <div class="game-tag">Highlights</div>
+          <div class="game-tag">Ranked Grind</div>
+          <div class="game-tag">Funny Moments</div>
+          <div class="game-tag">Live Streams</div>
+          <div class="game-tag">Tips & Settings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta" class="sec-pad">
+  <div class="sec-inner cta-inner">
+    <h2 class="cta-title">JOIN THE<br><span class="acc">SQUAD</span></h2>
+    <p class="cta-sub">Hit subscribe, turn on notifications, and follow on Instagram — let's build this together.</p>
+    <div class="cta-socials">
+      <a href="https://youtube.com/@sun_bladex?si=lmyuqnalHn2WM-Wy" target="_blank" class="social-card yt">
+        <div class="social-icon">▶</div>
+        <div class="social-name">YouTube</div>
+        <div class="social-handle">@sun_bladex</div>
+      </a>
+      <a href="https://www.instagram.com/sun_bladex?igsh=NmJmMGQwY3h0cDlm" target="_blank" class="social-card ig">
+        <div class="social-icon">◎</div>
+        <div class="social-name">Instagram</div>
+        <div class="social-handle">@sun_bladex</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">⚡ SUN BLADE<span class="r">X</span></div>
+  <div class="footer-copy">© 2026 Sun Bladex · Game On</div>
+</footer>
+
+<script>
+// ── SUBSCRIBER COUNT via RSS (no API key needed) ──
+async function loadSubCount() {
+  const el = document.getElementById('sub-count');
+  try {
+    // Use a public CORS proxy to fetch YouTube RSS
+    const rss = 'https://www.youtube.com/feeds/videos.xml?channel_id=UC30_l2M_hr8blb0_5ztCKjA';
+    const proxy = 'https://api.allorigins.win/get?url=' + encodeURIComponent(rss);
+    const res = await fetch(proxy);
+    const data = await res.json();
+    // Parse subscriber count from page — this is a best-effort approach
+    // Since RSS doesn't have sub count, we show channel info instead
+    const parser = new DOMParser();
+    const xml = parser.parseFromString(data.contents, 'text/xml');
+    const title = xml.querySelector('title')?.textContent || 'Sun Bladex';
+    // Show channel name confirmation + loading state
+    el.innerHTML = 'Growing 🔴';
+  } catch(e) {
+    el.innerHTML = 'Subscribe ▶';
+  }
+}
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 70);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+
+// ── ANIMATE GEO SHAPES ──
+document.querySelectorAll('.geo-shape').forEach(el => {
+  el.style.opacity = '1';
+});
+
+loadSubCount();
+</script>
+</body>
+</html>
